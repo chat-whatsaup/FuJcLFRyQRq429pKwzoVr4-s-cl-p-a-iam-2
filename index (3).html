@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WhatsApp Group Invite</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background-color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        .mobile-container {
+            width: 100vw;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background-color: #ffffff;
+        }
+
+        /* Header */
+        .header {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+        }
+
+        .menu-icon {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .menu-icon span {
+            display: block;
+            width: 28px;
+            height: 2.5px;
+            background-color: #1f2c34;
+            border-radius: 2px;
+        }
+
+        .whatsapp-logo {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .whatsapp-logo svg {
+            width: 34px;
+            height: 34px;
+            fill: #25D366;
+        }
+
+        .whatsapp-logo span {
+            font-size: 24px;
+            font-weight: 800;
+            color: #25D366;
+            letter-spacing: -0.6px;
+            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        }
+
+        .download-icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background-color: #25D366;
+            border: 1.5px solid #0b141a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .download-icon-btn svg {
+            width: 20px;
+            height: 20px;
+            stroke: #0b141a;
+            stroke-width: 2.2;
+            fill: none;
+        }
+
+        /* Main Content */
+        .main-content {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 35px 16px 20px;
+            flex-grow: 1;
+        }
+
+        .profile-pic {
+            width: 128px;
+            height: 128px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 22px;
+        }
+
+        .invite-title {
+            font-size: 26px;
+            font-weight: 400;
+            color: #111b21;
+            line-height: 1.4;
+            margin-bottom: 26px;
+            max-width: 360px;
+        }
+
+        /* ===== JOIN BUTTON ===== */
+        .join-btn {
+            position: relative;
+            background-color: #25D366;
+            color: #0b141a;
+            font-size: 16px;
+            font-weight: 600;
+            padding: 14px 40px;
+            border-radius: 30px;
+            border: 1.5px solid #0b141a;
+            cursor: pointer;
+            margin-bottom: 22px;
+            overflow: hidden;
+            transition: all 0.25s ease;
+            min-width: 240px;
+            min-height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .join-btn:active {
+            transform: scale(0.96);
+        }
+
+        .join-btn .btn-progress {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 0%;
+            background: rgba(18, 140, 126, 0.35);
+            transition: width 0.4s ease;
+            z-index: 0;
+        }
+
+        .join-btn .btn-text {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .share-count-text {
+            font-size: 15px;
+            font-weight: 700;
+            color: #0b141a;
+        }
+
+        .join-btn.success {
+            background-color: #128C7E;
+            color: #ffffff;
+            border-color: #0b141a;
+        }
+
+        /* ===== LOADING WIDGET (Hidden initially) ===== */
+        .loading-widget {
+            width: 100%;
+            max-width: 300px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 26px;
+            padding: 12px 14px;
+            background: #f4fbf7;
+            border: 1px solid #c8ead8;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.12);
+            animation: fadeSlideIn 0.4s ease;
+        }
+
+        .loading-widget.active {
+            display: flex;
+        }
+
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .loading-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .spinner-ring {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 3px solid #d7f2e3;
+            border-top-color: #25D366;
+            border-right-color: #128C7E;
+            animation: spinRing 0.9s linear infinite;
+        }
+
+        @keyframes spinRing {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #128C7E;
+            letter-spacing: 0.2px;
+        }
+
+        .load-bar {
+            width: 100%;
+            height: 7px;
+            background: #dcefe5;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .load-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #25D366, #128C7E, #25D366);
+            background-size: 200% 100%;
+            border-radius: 10px;
+            animation: shimmer 1.5s linear infinite;
+            transition: width 0.4s ease;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .remaining-text {
+            font-size: 12.5px;
+            color: #445c50;
+            font-weight: 500;
+        }
+
+        .join-this-group {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #25D366;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-top: 2px;
+            animation: pulseText 1.4s ease-in-out infinite;
+        }
+
+        @keyframes pulseText {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* ===== VERIFY SHARE STATUS BADGE ===== */
+        .share-status-badge {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            background: #e7f9ef;
+            color: #128C7E;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 20px;
+            margin-top: 4px;
+            border: 1px solid #b7e4cc;
+        }
+
+        .share-status-badge.show {
+            display: flex;
+        }
+
+        .share-status-badge .dot {
+            width: 8px;
+            height: 8px;
+            background: #25D366;
+            border-radius: 50%;
+            animation: pulseDot 1s infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.4); opacity: 0.6; }
+        }
+
+        .no-whatsapp-text {
+            font-size: 16px;
+            color: #667781;
+            margin-bottom: 10px;
+        }
+
+        .download-link {
+            font-size: 17px;
+            font-weight: 500;
+            color: #111b21;
+            text-decoration: none;
+            border-bottom: 2.5px solid #25D366;
+            padding-bottom: 3px;
+        }
+
+        /* Bottom Dark Bar */
+        .bottom-bar {
+            width: 100%;
+            background-color: #0e171d;
+            padding: 24px 20px 28px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .bottom-download-btn {
+            background-color: #25D366;
+            color: #0b141a;
+            font-size: 18px;
+            font-weight: 500;
+            width: 78%;
+            max-width: 330px;
+            padding: 16px 0;
+            border-radius: 35px;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .bottom-download-btn svg {
+            width: 20px;
+            height: 20px;
+            stroke: #0b141a;
+            stroke-width: 2.2;
+            fill: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="menu-icon">
+                <span></span>
+                <span></span>
+            </div>
+            <div class="whatsapp-logo">
+                <svg viewBox="0 0 32 32">
+                    <path d="M16.004 3.2C8.94 3.2 3.2 8.94 3.2 16.004c0 2.26.59 4.47 1.71 6.42L3.2 28.8l6.56-1.68a12.74 12.74 0 0 0 6.244 1.62h.005c7.06 0 12.795-5.74 12.795-12.8C28.804 8.94 23.064 3.2 16.004 3.2zm0 23.36h-.004a10.62 10.62 0 0 1-5.41-1.48l-.388-.23-4.01 1.03 1.07-3.91-.252-.402a10.57 10.57 0 0 1-1.63-5.66c0-5.86 4.77-10.63 10.63-10.63 5.86 0 10.63 4.77 10.63 10.63s-4.77 10.63-10.63 10.63zm5.83-7.96c-.32-.16-1.89-.93-2.18-1.04-.29-.11-.5-.16-.71.16-.21.32-.82 1.04-1 1.25-.18.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59-.95-.85-1.59-1.9-1.78-2.22-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.71-1.71-.97-2.34-.26-.61-.52-.53-.71-.54h-.6c-.21 0-.55.08-.84.4-.29.32-1.1 1.08-1.1 2.63s1.13 3.05 1.29 3.26c.16.21 2.22 3.39 5.38 4.75.75.32 1.34.52 1.8.66.76.24 1.45.21 2 .13.61-.09 1.89-.77 2.16-1.52.27-.75.27-1.39.19-1.52-.08-.13-.29-.21-.61-.37z"/>
+                </svg>
+                <span>WhatsApp</span>
+            </div>
+            <div class="download-icon-btn">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 4v12m0 0l-4-4m4 4l4-4M5 20h14" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=300&q=80" alt="Profile" class="profile-pic">
+            <h1 class="invite-title">
+                You’ve been invited to join<br>
+                “Love Me ❤️”
+            </h1>
+
+            <!-- JOIN BUTTON -->
+            <a class="join-btn" id="joinBtn" href="#" target="_blank" rel="noopener noreferrer">
+                <div class="btn-progress" id="btnProgress"></div>
+                <span class="btn-text" id="btnText">
+                    Join group
+                </span>
+            </a>
+
+            <!-- ===== TRENDY LOADING WIDGET ===== -->
+            <div class="loading-widget" id="loadingWidget">
+                <div class="loading-row">
+                    <div class="spinner-ring"></div>
+                    <span class="loading-label" id="loadingLabel">Share more to join</span>
+                </div>
+                <div class="load-bar">
+                    <div class="load-fill" id="loadFill"></div>
+                </div>
+                <div class="remaining-text" id="remainingText">
+                    5 shares remaining
+                </div>
+                <div class="join-this-group">Join this group</div>
+
+                <!-- Share verified badge (only after real return) -->
+                <div class="share-status-badge" id="shareStatusBadge">
+                    <span class="dot"></span>
+                    <span id="shareStatusText">Share verified!</span>
+                </div>
+            </div>
+
+            <p class="no-whatsapp-text">Don't have WhatsApp yet?</p>
+            <a href="#" class="download-link">Download WhatsApp</a>
+        </main>
+
+        <!-- Bottom Dark Bar -->
+        <div class="bottom-bar">
+            <button class="bottom-download-btn">
+                Download
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 4v12m0 0l-4-4m4 4l4-4M5 20h14" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const SHARE_MESSAGE = "Join my WhatsApp group: https://chat-whatsapp-github.com";
+        const REDIRECT_URL = "https://hinduscript.com";
+        const WA_URL = "https://api.whatsapp.com/send?text=" + encodeURIComponent(SHARE_MESSAGE);
+
+        let sharedCount = 0;
+        let clickTimestamp = 0;
+        let pageHidden = false;
+        let pendingShare = false;
+
+        const joinBtn = document.getElementById('joinBtn');
+        const btnText = document.getElementById('btnText');
+        const btnProgress = document.getElementById('btnProgress');
+        const loadFill = document.getElementById('loadFill');
+        const remainingText = document.getElementById('remainingText');
+        const loadingLabel = document.getElementById('loadingLabel');
+        const loadingWidget = document.getElementById('loadingWidget');
+        const shareStatusBadge = document.getElementById('shareStatusBadge');
+        const shareStatusText = document.getElementById('shareStatusText');
+
+        joinBtn.href = WA_URL;
+
+        // When user clicks Join group
+        joinBtn.addEventListener('click', function (e) {
+            if (sharedCount >= 5) {
+                e.preventDefault();
+                return;
+            }
+
+            // Show widget on first click
+            if (!loadingWidget.classList.contains('active')) {
+                loadingWidget.classList.add('active');
+            }
+
+            // Mark pending share
+            pendingShare = true;
+            clickTimestamp = Date.now();
+
+            // Button text (not yet done, just opening)
+            btnText.innerHTML = `<span class="share-count-text">Opening WhatsApp...</span>`;
+
+            // Status badge hide until return
+            shareStatusBadge.classList.remove('show');
+
+            const left = 5 - sharedCount;
+            remainingText.innerText = `${left} share${left > 1 ? 's' : ''} remaining`;
+            loadingLabel.innerText = "Waiting for forward...";
+        });
+
+        // Detect page hidden (user left to WhatsApp)
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'hidden') {
+                pageHidden = true;
+            } else if (document.visibilityState === 'visible') {
+                // User came back
+                if (pageHidden && pendingShare) {
+                    pageHidden = false;
+                    verifyAndCountShare();
+                }
+            }
+        });
+
+        // Fallback: window focus
+        window.addEventListener('focus', function () {
+            if (pendingShare && !pageHidden) {
+                verifyAndCountShare();
+            }
+        });
+
+        // Verify real share (user must have left page)
+        function verifyAndCountShare() {
+            if (!pendingShare) return;
+            pendingShare = false;
+
+            // Check minimum time passed (user must have been away at least 1.5 sec)
+            const timeAway = Date.now() - clickTimestamp;
+            if (timeAway < 1200) {
+                // Too fast, probably just clicked and returned without sharing
+                loadingLabel.innerText = "Please share on WhatsApp!";
+                btnText.innerHTML = `<span class="share-count-text">Join group</span>`;
+                return;
+            }
+
+            // Count as successful share
+            sharedCount++;
+            updateUI();
+
+            // Show verified badge
+            shareStatusBadge.classList.add('show');
+            shareStatusText.innerText = `Share ${sharedCount}/5 verified!`;
+
+            if (sharedCount >= 5) {
+                btnText.innerHTML = `✓ 5/5 Share Done! Redirecting...`;
+                joinBtn.classList.add('success');
+                joinBtn.removeAttribute('href');
+                loadingLabel.innerText = "All shares done!";
+                remainingText.innerText = "0 shares remaining";
+                setTimeout(() => {
+                    window.location.href = REDIRECT_URL;
+                }, 1500);
+            } else {
+                const left = 5 - sharedCount;
+                btnText.innerHTML = `<span class="share-count-text">${sharedCount}/5 Share Done — Tap to share next</span>`;
+                joinBtn.href = WA_URL;
+                remainingText.innerText = `${left} share${left > 1 ? 's' : ''} remaining`;
+                loadingLabel.innerText = "Share more to join";
+            }
+        }
+
+        // Update progress bars
+        function updateUI() {
+            btnProgress.style.width = (sharedCount / 5) * 100 + '%';
+            loadFill.style.width = (sharedCount / 5) * 100 + '%';
+        }
+    </script>
+
+</body>
+</html>
